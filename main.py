@@ -1,4 +1,9 @@
+from math import isfinite
+
+
 def weighted_grade(grades, weights):
+    scale = max(weights)
+    weights = [w / scale for w in weights]
     total = sum(g * w for g, w in zip(grades, weights))
     return total / sum(weights)
 
@@ -20,7 +25,21 @@ if len(grades) == 1:
     print(f"Оценка за работу: {grades[0]:g}")
 else:
     print(f"Средняя оценка: {sum(grades) / len(grades):.2f}")
-    values = input("Веса через пробел (Enter — пропустить): ").split()
-    if values:
-        weights = [float(x) for x in values]
-        print(f"Взвешенная оценка: {weighted_grade(grades, weights):.2f}")
+
+    while True:
+        values = input("Веса через пробел (Enter — пропустить): ").split()
+        if not values:
+            break
+        try:
+            weights = [float(x) for x in values]
+        except ValueError:
+            print("Введите веса числами.")
+            continue
+
+        if len(weights) != len(grades):
+            print("Укажите по одному весу для каждой оценки.")
+        elif not all(isfinite(w) and w >= 0 for w in weights) or not any(weights):
+            print("Веса должны быть неотрицательными, хотя бы один — больше нуля.")
+        else:
+            print(f"Взвешенная оценка: {weighted_grade(grades, weights):.2f}")
+            break

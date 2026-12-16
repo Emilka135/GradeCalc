@@ -1,3 +1,5 @@
 print("GradeCalc")
 student = input("Имя студента: ")
 print(f"Студент: {student}")
+grade = float(input("Оценка за работу (0–10): "))
+print(f"Оценка за работу: {grade:g}")

@@ -2,6 +2,8 @@ from decimal import Decimal, InvalidOperation, ROUND_CEILING
 
 
 def required_grade(accumulated, target, weight):
+    if not 0 < weight <= 1:
+        raise ValueError("Вес должен быть больше 0 и не больше 1.")
     return (target - accumulated * (1 - weight)) / weight
 
 
@@ -9,7 +11,8 @@ def read_number(prompt, upper, positive=False):
     while True:
         try:
             value = Decimal(input(prompt).replace(",", "."))
-            if value.is_finite() and 0 <= value <= upper and (not positive or value > 0):
+            in_range = value.is_finite() and 0 <= value <= upper
+            if in_range and (not positive or value > 0):
                 return value
         except InvalidOperation:
             pass

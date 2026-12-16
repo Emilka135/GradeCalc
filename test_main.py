@@ -3,6 +3,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from exam import required_grade
+
 
 def run_calc(*lines):
     result = subprocess.run(
@@ -51,6 +53,12 @@ class ExamTests(unittest.TestCase):
             encoding="utf-8", check=True, timeout=5
         )
         return result.stdout
+
+    def test_invalid_exam_weight(self):
+        for weight in (0, -1, 1.1):
+            with self.subTest(weight=weight):
+                with self.assertRaises(ValueError):
+                    required_grade(7, 8, weight)
 
     def test_exam(self):
         self.assertIn("за экзамен: 9.50", self.run_exam("7", "8", "0,4"))

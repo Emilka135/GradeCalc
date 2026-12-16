@@ -41,3 +41,38 @@ class GradeTests(unittest.TestCase):
                 output = run_calc("6 10", value, "1 3")
                 self.assertEqual(output.count("Веса через пробел"), 2)
                 self.assertIn("Взвешенная оценка: 9.00", output)
+
+
+class ExamTests(unittest.TestCase):
+    def run_exam(self, *values):
+        result = subprocess.run(
+            [sys.executable, "-X", "utf8", str(Path(__file__).with_name("exam.py"))],
+            input="\n".join(values) + "\n", capture_output=True,
+            encoding="utf-8", check=True, timeout=5
+        )
+        return result.stdout
+
+    def test_exam(self):
+        self.assertIn("за экзамен: 9.50", self.run_exam("7", "8", "0,4"))
+
+    def test_round_up(self):
+        self.assertIn("за экзамен: 3.34", self.run_exam("0", "1", "0.3"))
+
+    def test_full_weight(self):
+        self.assertIn("за экзамен: 8.00", self.run_exam("2", "8", "1"))
+
+    def test_exact_ten(self):
+        self.assertIn("за экзамен: 10.00", self.run_exam("6", "7.2", "0.3"))
+
+    def test_unreachable(self):
+        self.assertIn("Цель недостижима", self.run_exam("4", "9", "0.5"))
+
+    def test_already_reached(self):
+        for target in ("3", "4"):
+            self.assertIn("Цель уже достигнута", self.run_exam("8", target, "0.5"))
+
+    def test_retry(self):
+        output = self.run_exam("abc", "-1", "7", "11", "8", "nan", "0", "1.1", "0.4")
+        self.assertEqual(output.count("Введите оценку"), 3)
+        self.assertEqual(output.count("Вес должен"), 3)
+        self.assertIn("за экзамен: 9.50", output)

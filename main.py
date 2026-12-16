@@ -12,3 +12,7 @@ if len(grades) == 1:
     print(f"Оценка за работу: {grades[0]:g}")
 elif grades:
     print(f"Средняя оценка: {sum(grades) / len(grades):.2f}")
+    values = input("Веса через пробел (Enter — пропустить): ").split()
+    if values:
+        weights = [float(x) for x in values]
+        print(f"Взвешенная оценка: {weighted_grade(grades, weights):.2f}")

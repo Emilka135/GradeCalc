@@ -1,3 +1,8 @@
+def weighted_grade(grades, weights):
+    total = sum(g * w for g, w in zip(grades, weights))
+    return total / sum(weights)
+
+
 print("GradeCalc")
 student = input("Имя студента: ")
 print(f"Студент: {student}")
